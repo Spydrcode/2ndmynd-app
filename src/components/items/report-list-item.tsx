@@ -27,9 +27,19 @@ export function ReportListItem({ report, onPress }: ReportListItemProps) {
       <View style={styles.content}>
         <Text style={styles.title}>{report.title}</Text>
         <Text style={styles.meta}>
-          {report.periodLabel} • {formatDate(report.publishedAt)}
+          {report.reportLabel} | {report.periodLabel} | {formatDate(report.publishedAt)}
         </Text>
-        {report.summary ? <Text style={styles.summary}>{report.summary}</Text> : null}
+        {report.primaryConstraintLabel ? (
+          <Text style={styles.detailLine}>Primary Constraint: {report.primaryConstraintLabel}</Text>
+        ) : null}
+        {report.decisionPriorityLabel ? (
+          <Text style={styles.detailLine}>Decision Priority: {report.decisionPriorityLabel}</Text>
+        ) : null}
+        {report.whyItMattersNowPreview ? (
+          <Text style={styles.summary}>{report.whyItMattersNowPreview}</Text>
+        ) : report.summary ? (
+          <Text style={styles.summary}>{report.summary}</Text>
+        ) : null}
       </View>
       <StatusBadge label={report.status.replace('_', ' ')} tone={reportTone(report.status)} />
     </Pressable>
@@ -49,15 +59,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: tokens.typography.cardTitle,
     color: tokens.colors.ink,
-    fontWeight: '700',
+    fontWeight: tokens.typography.weight.bold,
   },
   meta: {
     color: tokens.colors.muted,
     fontSize: tokens.typography.detail,
   },
+  detailLine: {
+    color: tokens.colors.ink,
+    fontSize: tokens.typography.detail,
+    fontWeight: tokens.typography.weight.semibold,
+    lineHeight: tokens.typography.lineHeight.tight,
+  },
   summary: {
     color: tokens.colors.inkSoft,
     fontSize: tokens.typography.detail,
-    lineHeight: 20,
+    lineHeight: tokens.typography.lineHeight.tight,
   },
 });

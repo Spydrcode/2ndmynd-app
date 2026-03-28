@@ -1,13 +1,14 @@
 import { env } from '@/src/config/env';
+import { AUTH_HEADER_NAME, AUTH_SCHEME, ORG_HEADER_NAME } from '@/src/config/backend-contract';
 
-type SessionHeaders = {
+type RequestContext = {
   accessToken?: string | null;
   orgId?: string | null;
 };
 
 type ParseMode = 'json' | 'text' | 'none';
 
-let resolveSessionHeaders = (): SessionHeaders => ({});
+let resolveRequestContext = (): RequestContext => ({});
 
 export class ApiError extends Error {
   status?: number;
@@ -21,8 +22,8 @@ export class ApiError extends Error {
   }
 }
 
-export function configureApiClient(resolver: () => SessionHeaders) {
-  resolveSessionHeaders = resolver;
+export function configureApiClient(resolver: () => RequestContext) {
+  resolveRequestContext = resolver;
 }
 
 class ApiClient {
@@ -31,16 +32,15 @@ class ApiClient {
       throw new ApiError('API base URL is not configured. Set EXPO_PUBLIC_API_BASE_URL first.');
     }
 
-    const { accessToken, orgId } = resolveSessionHeaders();
+    const { accessToken, orgId } = resolveRequestContext();
     const response = await this.perform(path, {
       ...options,
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-        ...(orgId ? { 'X-Org-Id': orgId } : {}),
-        ...(options?.headers ?? {}),
-      },
+      headers: this.buildHeaders({
+        accessToken,
+        orgId,
+        includeJsonContentType: true,
+        inputHeaders: options?.headers,
+      }),
     });
 
     return this.parseResponse<T>(response, options?.parseAs ?? 'json');
@@ -51,17 +51,17 @@ class ApiClient {
       throw new ApiError('API base URL is not configured. Set EXPO_PUBLIC_API_BASE_URL first.');
     }
 
-    const { accessToken, orgId } = resolveSessionHeaders();
+    const { accessToken, orgId } = resolveRequestContext();
     const response = await this.perform(path, {
       ...options,
       method: options?.method ?? 'POST',
       body,
-      headers: {
-        Accept: 'application/json',
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-        ...(orgId ? { 'X-Org-Id': orgId } : {}),
-        ...(options?.headers ?? {}),
-      },
+      headers: this.buildHeaders({
+        accessToken,
+        orgId,
+        includeJsonContentType: false,
+        inputHeaders: options?.headers,
+      }),
     });
 
     return this.parseResponse<T>(response, 'json');
@@ -106,6 +106,38 @@ class ApiClient {
     }
 
     return (await response.json()) as T;
+  }
+
+  private buildHeaders({
+    accessToken,
+    orgId,
+    includeJsonContentType,
+    inputHeaders,
+  }: {
+    accessToken?: string | null;
+    orgId?: string | null;
+    includeJsonContentType: boolean;
+    inputHeaders?: HeadersInit;
+  }) {
+    const headers = new Headers(inputHeaders);
+
+    if (!headers.has('Accept')) {
+      headers.set('Accept', 'application/json');
+    }
+
+    if (includeJsonContentType && !headers.has('Content-Type')) {
+      headers.set('Content-Type', 'application/json');
+    }
+
+    if (accessToken) {
+      headers.set(AUTH_HEADER_NAME, `${AUTH_SCHEME} ${accessToken}`);
+    }
+
+    if (orgId) {
+      headers.set(ORG_HEADER_NAME, orgId);
+    }
+
+    return headers;
   }
 }
 

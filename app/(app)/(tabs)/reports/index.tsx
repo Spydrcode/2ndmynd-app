@@ -21,19 +21,19 @@ export default function ReportsScreen() {
     <ScreenContainer refreshing={resource.refreshing} onRefresh={resource.refresh}>
       <ScreenHeader
         eyebrow={activeOrg?.name ?? 'Workspace'}
-        title="Reports"
-        description="Published material is kept here for straightforward review and reference."
+        title="2nd Look"
+        description="Each run stays focused on the Primary Constraint, Evidence Signals, and what should happen next."
       />
 
-      <SectionCard title="Available reports">
+      <SectionCard title="2nd Look archive">
         {resource.loading && !resource.data ? <LoadingState label="Loading reports" /> : null}
         {resource.error && !resource.data ? (
           <ErrorState description={showError(resource.error)} onAction={resource.refresh} />
         ) : null}
         {resource.data && resource.data.length === 0 ? (
           <EmptyState
-            title="No reports available"
-            description="Published reports will appear here once they are ready for client review."
+            title="No 2nd Look available"
+            description="Completed 2nd Look runs will appear here once they are ready for review."
           />
         ) : null}
         {resource.data?.map((report) => (

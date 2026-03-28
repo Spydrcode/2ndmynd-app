@@ -1,6 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
+import { AppIcon } from '@/src/components/ui/app-icon';
+import { appIcons } from '@/src/theme/icons';
 import { tokens } from '@/src/theme/tokens';
 
 export default function AppTabsLayout() {
@@ -30,15 +31,17 @@ export default function AppTabsLayout() {
         name="overview"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <Ionicons color={color} name="home-outline" size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <AppIcon color={color} name={appIcons.navigation.home} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
         name="reports"
         options={{
-          title: 'Reports',
+          title: '2nd Look',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color} name="document-text-outline" size={size} />
+            <AppIcon color={color} name={appIcons.navigation.reports} size={size} />
           ),
         }}
       />
@@ -47,7 +50,7 @@ export default function AppTabsLayout() {
         options={{
           title: 'Alerts',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons color={color} name="notifications-outline" size={size} />
+            <AppIcon color={color} name={appIcons.navigation.alerts} size={size} />
           ),
         }}
       />
@@ -55,14 +58,18 @@ export default function AppTabsLayout() {
         name="uploads"
         options={{
           title: 'Uploads',
-          tabBarIcon: ({ color, size }) => <Ionicons color={color} name="cloud-upload-outline" size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <AppIcon color={color} name={appIcons.navigation.uploads} size={size} />
+          ),
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',
-          tabBarIcon: ({ color, size }) => <Ionicons color={color} name="settings-outline" size={size} />,
+          tabBarIcon: ({ color, size }) => (
+            <AppIcon color={color} name={appIcons.navigation.settings} size={size} />
+          ),
         }}
       />
     </Tabs>

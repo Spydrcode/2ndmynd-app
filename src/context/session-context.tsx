@@ -83,6 +83,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       await storeSession(response.session);
     },
     signOut: async () => {
+      // TODO(contract): Replace local-only sign-out if the backend exposes token revocation or logout.
       setSession(null);
       setStatus('signed-out');
       await clearStoredSession();

@@ -91,9 +91,9 @@ export default function OverviewScreen() {
           </SectionCard>
 
           <SectionCard
-            title="Latest report"
-            description="The most recent published material for this workspace."
-            actionLabel="All reports"
+            title="Latest 2nd Look"
+            description="The current read on Primary Constraint, Evidence Signals, and Recommended Next Actions."
+            actionLabel="Open archive"
             onActionPress={() => router.push('/(app)/(tabs)/reports')}
           >
             {resource.data.reports.length > 0 ? (
@@ -108,8 +108,8 @@ export default function OverviewScreen() {
               />
             ) : (
               <EmptyState
-                title="No reports yet"
-                description="Published reports will appear here as soon as they are ready for review."
+                title="No 2nd Look yet"
+                description="A 2nd Look will appear here once the current run is ready for review."
               />
             )}
           </SectionCard>

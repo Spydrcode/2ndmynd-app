@@ -1,11 +1,11 @@
+import { backendPaths } from '@/src/config/backend-contract';
 import { apiClient } from '@/src/services/api-client';
 import type { CurrentOrgProfile } from '@/src/types/org';
 
-// TODO: Confirm the current org profile endpoint and response contract.
-const profileEndpoint = '/api/client/profile';
+// TODO(contract): Verify backendContract.endpoints.profile.currentOrg against the main backend.
 
 export const profileService = {
   async getCurrentOrgProfile() {
-    return apiClient.request<CurrentOrgProfile>(profileEndpoint);
+    return apiClient.request<CurrentOrgProfile>(backendPaths.profile.currentOrg);
   },
 };
