@@ -1,107 +1,181 @@
-export type ReportStatus = 'draft' | 'ready' | 'reviewed';
-export type ReportDecisionPriorityLevel = 'immediate' | 'next' | 'watch';
-export type ReportSignalStrength = 'early' | 'building' | 'confirmed';
-export type ReportSignalDirection = 'positive' | 'negative' | 'mixed' | 'watch';
-export type RecommendedActionStatus = 'recommended' | 'in_progress' | 'completed' | 'deferred';
-export type PriorDecisionStatus = 'validated' | 'mixed' | 'reconsider';
+/**
+ * Canonical 2nd Look report types — mirrored from:
+ * packages/kernel/src/intelligence_v4/reports/second_look_owner_report.ts
+ *
+ * These are the ONLY report types used by the mobile app.
+ * The workspace generates these; the mobile renders them.
+ * Do NOT introduce parallel or mobile-only report types.
+ */
 
-export type BusinessContextSnapshotItem = {
-  id: string;
-  label: string;
-  value: string;
-  note?: string | null;
+export const SECOND_LOOK_SECTION_ORDER = [
+  'hero',
+  'executive_summary',
+  'pressure_next',
+  'causes_of_drag',
+  'first_fix',
+  'verification',
+  'cta',
+] as const;
+
+export type SecondLookSectionId = (typeof SECOND_LOOK_SECTION_ORDER)[number];
+
+// ── Hero ─────────────────────────────────────────────────────────────────────
+
+export type SecondLookHeroSection = {
+  report_label: '2nd Look';
+  business_name: string;
+  generated_on: string;
+  framing: string;
+  at_a_glance: {
+    primary_pressure: string;
+    what_it_likely_means_now: string;
+    focus_first: string;
+    confidence_label: string;
+  };
 };
 
-export type PrimaryConstraint = {
-  statement: string;
-  whyThis: string;
-  downstreamNoise?: string[];
-  evidenceBuckets?: string[];
+// ── Executive Summary ─────────────────────────────────────────────────────────
+
+export type SecondLookExecutiveSummarySection = {
+  pressure_summary: string;
+  meaning_now: string;
+  focus_first: string[];
+  boundaries?: string[];
 };
 
-export type EvidenceSignal = {
+// ── Where Pressure Shows Up Next ──────────────────────────────────────────────
+
+export type SecondLookPressureScenario = {
   id: string;
+  headline: string;
+  likelihood_label: string;
+  likely_pattern: string;
+  why_it_keeps_happening: string;
+  owner_cost: string;
+  what_changes_if_fixed: string;
+};
+
+export type SecondLookPressureScenarioSection = {
+  cards: SecondLookPressureScenario[];
+  fallback_note?: string;
+};
+
+// ── Causes of Drag ────────────────────────────────────────────────────────────
+
+export type SecondLookTensionSignal = {
+  id: string;
+  headline: string;
   signal: string;
-  interpretation: string;
-  strength?: ReportSignalStrength | null;
-  direction?: ReportSignalDirection | null;
-  sourceLabel?: string | null;
+  evidence: string[];
 };
 
-export type WhyItMattersNow = {
-  summary: string;
-  ownerCost?: string | null;
-  urgencyNote?: string | null;
+export type SecondLookCauseOfDragSection = {
+  items: SecondLookTensionSignal[];
+  fallback_note?: string;
 };
 
-export type DecisionPriority = {
-  label: string;
-  level: ReportDecisionPriorityLevel;
-  summary: string;
-  timeframe?: string | null;
-};
+// ── First Fix ─────────────────────────────────────────────────────────────────
 
-export type RecommendedNextAction = {
-  id: string;
+export type SecondLookFirstFixSection = {
   title: string;
-  action: string;
-  rationale?: string | null;
-  owner?: string | null;
-  dueLabel?: string | null;
-  status?: RecommendedActionStatus | null;
+  why_this_first: string;
+  how_to_start: string[];
+  what_to_watch?: string;
+  after_in_place?: string;
+  fallback_note?: string;
 };
 
-export type PredictiveWatchItem = {
+// ── Verification ──────────────────────────────────────────────────────────────
+
+export type SecondLookVerificationItem = {
   id: string;
-  signal: string;
-  implication: string;
-  watchWindow?: string | null;
+  label: string;
+  assumption_or_gap: string;
+  why_it_matters: string;
+  what_would_verify: string;
 };
 
-export type PriorDecisionReviewItem = {
-  id: string;
-  decision: string;
-  outcome: string;
-  lesson?: string | null;
-  status?: PriorDecisionStatus | null;
+export type SecondLookVerificationSection = {
+  items: SecondLookVerificationItem[];
+  fallback_note?: string;
 };
 
-export type SignalToMonitorNextRun = {
-  id: string;
-  signal: string;
-  reason: string;
-  threshold?: string | null;
-  cadence?: string | null;
+// ── CTA (Next Step) ───────────────────────────────────────────────────────────
+
+export type SecondLookCtaSection = {
+  bridge: string;
+  cta_label: string;
+  cta_path: string;
+  note: string;
 };
 
+// ── Report Meta ───────────────────────────────────────────────────────────────
+
+export type SecondLookOwnerReportMeta = {
+  run_id: string;
+  org_id: string;
+  workspace_id: string;
+  created_at: string;
+  business_name: string;
+  snapshot_id?: string;
+};
+
+// ── Canonical Owner Report ────────────────────────────────────────────────────
+
+/**
+ * SecondLookOwnerReportV1 — the canonical 2nd Look artifact.
+ * Generated by the workspace kernel. Mobile renders this verbatim.
+ * Section order: hero → executive_summary → pressure_next → causes_of_drag
+ *               → first_fix → verification → cta
+ */
+export type SecondLookOwnerReportV1 = {
+  version: 'second_look_owner_report_v1';
+  report_type: 'second_look';
+  section_order: readonly SecondLookSectionId[];
+  meta: SecondLookOwnerReportMeta;
+  hero: SecondLookHeroSection;
+  executive_summary: SecondLookExecutiveSummarySection;
+  pressure_next: SecondLookPressureScenarioSection;
+  causes_of_drag: SecondLookCauseOfDragSection;
+  first_fix: SecondLookFirstFixSection;
+  verification: SecondLookVerificationSection;
+  cta: SecondLookCtaSection;
+};
+
+// ── List Summary (from snapshot metadata) ─────────────────────────────────────
+
+/**
+ * Snapshot-derived summary used in list views.
+ * Populated from the snapshots table via the workspace API.
+ */
 export type ReportSummary = {
   id: string;
-  reportLabel: '2nd Look';
   title: string;
-  periodLabel: string;
   summary?: string | null;
-  publishedAt: string;
-  status: ReportStatus;
-  primaryConstraintLabel?: string | null;
-  decisionPriorityLabel?: string | null;
-  whyItMattersNowPreview?: string | null;
+  status: 'draft' | 'ready' | 'delivered';
+  created_at: string;
+  delivered_at?: string | null;
+  business_name?: string | null;
 };
 
-export type ReportDetail = ReportSummary & {
-  businessName?: string | null;
-  reportVersion?: string | null;
-  businessContextSnapshot?: {
-    summary?: string | null;
-    items: BusinessContextSnapshotItem[];
-  } | null;
-  primaryConstraint?: PrimaryConstraint | null;
-  evidenceSignals: EvidenceSignal[];
-  whyItMattersNow?: WhyItMattersNow | null;
-  decisionPriority?: DecisionPriority | null;
-  recommendedNextActions: RecommendedNextAction[];
-  predictiveWatchlist: PredictiveWatchItem[];
-  priorDecisionReview: PriorDecisionReviewItem[];
-  signalsToMonitorNextRun: SignalToMonitorNextRun[];
-  downloadUrl?: string | null;
-  verificationNotes?: string[];
+// ── API Response Envelope ─────────────────────────────────────────────────────
+
+/**
+ * Response shape from GET /api/reports/[id]?type=snapshot
+ * The mobile extracts owner_report and ignores the raw unified report.
+ */
+export type ReportDetailResponse = {
+  owner_report: SecondLookOwnerReportV1;
 };
+
+// ── Type Guard ────────────────────────────────────────────────────────────────
+
+export function isSecondLookOwnerReport(value: unknown): value is SecondLookOwnerReportV1 {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<SecondLookOwnerReportV1>;
+  return (
+    candidate.version === 'second_look_owner_report_v1' &&
+    candidate.report_type === 'second_look' &&
+    Array.isArray(candidate.section_order)
+  );
+}

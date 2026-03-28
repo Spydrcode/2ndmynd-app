@@ -19,8 +19,8 @@ import { profileService } from '@/src/services/profile-service';
 import { reportsService } from '@/src/services/reports-service';
 import { uploadsService } from '@/src/services/uploads-service';
 import { tokens } from '@/src/theme/tokens';
-import { formatPersonName } from '@/src/utils/format';
 import { showError } from '@/src/utils/errors';
+import { formatPersonName } from '@/src/utils/format';
 
 function statusTone(status?: string | null) {
   switch (status) {
@@ -45,8 +45,8 @@ export default function OverviewScreen() {
       const [profile, reports, alerts, uploads] = await Promise.all([
         profileService.getCurrentOrgProfile(),
         reportsService.listReports(1),
-        alertsService.listAlerts(3),
-        uploadsService.listUploads(2),
+        alertsService.listAlerts(activeOrg?.id),
+        uploadsService.listUploads(activeOrg?.id, 2),
       ]);
 
       return { profile, reports, alerts, uploads };
@@ -92,7 +92,7 @@ export default function OverviewScreen() {
 
           <SectionCard
             title="Latest 2nd Look"
-            description="The current read on Primary Constraint, Evidence Signals, and Recommended Next Actions."
+            description="A calm written read: where pressure is building, what is causing the drag, and what to do first."
             actionLabel="Open archive"
             onActionPress={() => router.push('/(app)/(tabs)/reports')}
           >
@@ -109,7 +109,7 @@ export default function OverviewScreen() {
             ) : (
               <EmptyState
                 title="No 2nd Look yet"
-                description="A 2nd Look will appear here once the current run is ready for review."
+                description="A 2nd Look will appear here once the current run is ready."
               />
             )}
           </SectionCard>

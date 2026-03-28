@@ -2,24 +2,16 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { StatusBadge } from '@/src/components/feedback/status-badge';
 import { tokens } from '@/src/theme/tokens';
-import { formatDate } from '@/src/utils/format';
 import type { UploadSummary } from '@/src/types/upload';
+import { formatDate } from '@/src/utils/format';
 
 type UploadListItemProps = {
   upload: UploadSummary;
 };
 
-function uploadTone(status: UploadSummary['status']) {
-  switch (status) {
-    case 'received':
-      return 'success';
-    case 'processing':
-      return 'info';
-    case 'rejected':
-      return 'danger';
-    default:
-      return 'warning';
-  }
+function uploadTone(_status: UploadSummary['status']) {
+  // All workspace uploads are 'received' — no processing pipeline on the client side.
+  return 'success' as const;
 }
 
 export function UploadListItem({ upload }: UploadListItemProps) {

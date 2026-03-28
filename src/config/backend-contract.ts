@@ -2,7 +2,7 @@ import type { ClientAlert } from '@/src/types/alert';
 import type { SessionResponse, SignInInput } from '@/src/types/auth';
 import type { BillingSummary } from '@/src/types/billing';
 import type { CurrentOrgProfile } from '@/src/types/org';
-import type { ReportDetail, ReportSummary } from '@/src/types/report';
+import type { ReportDetailResponse, ReportSummary, SecondLookOwnerReportV1 } from '@/src/types/report';
 import type { CreateSupportRequestInput, SupportRequest } from '@/src/types/request';
 import type { CreateUploadInput, UploadSummary } from '@/src/types/upload';
 
@@ -101,126 +101,152 @@ export const backendContract = {
     reports: {
       list: {
         method: 'GET',
-        path: '/api/client/reports',
+        // Workspace canonical route: GET /api/reports/history
+        // Returns a bundle containing snapshot summaries for the org.
+        path: '/api/reports/history',
         auth: 'bearer',
         orgScope: 'required',
         verification: 'assumed',
         requestShape: {
           body: 'none',
-          query: ['limit?: number'],
+          query: ['orgId?: string', 'limit?: number', 'clientVisibleOnly?: boolean'],
         },
         responseShape: {
-          body: 'ReportSummary[] with reportLabel, primaryConstraintLabel, decisionPriorityLabel, whyItMattersNowPreview',
+          body: 'ReportHistoryBundle { snapshots: ReportSummary[]; updates: ClientUpdate[] }',
         },
         notes: [
-          'TODO(contract): Confirm whether list responses are direct arrays or wrapped in an envelope.',
-          'TODO(contract): Confirm whether the backend returns explicit 2nd Look summary fields or whether the client should map them from a broader unified report shape.',
+          'Returns snapshot-derived summaries. Mobile reads summaries from the snapshots array.',
+          'TODO(contract): Confirm auth model — bearer token must resolve to the correct org.',
         ],
       } satisfies EndpointContract<NoRequest, { body: string }>,
       detail: {
         method: 'GET',
-        path: '/api/client/reports/:reportId',
+        // Workspace canonical route: GET /api/reports/[id]?type=snapshot
+        // Returns { report: UnifiedAnalysisReportV1, owner_report: SecondLookOwnerReportV1 }.
+        // Mobile reads owner_report only.
+        path: '/api/reports/:reportId',
         auth: 'bearer',
         orgScope: 'required',
         verification: 'assumed',
         requestShape: {
           body: 'none',
+          query: ['type: "snapshot"'],
         },
         responseShape: {
-          body: 'ReportDetail including businessContextSnapshot, primaryConstraint, evidenceSignals, whyItMattersNow, decisionPriority, recommendedNextActions, predictiveWatchlist, priorDecisionReview, signalsToMonitorNextRun',
+          body: 'ReportDetailResponse { owner_report: SecondLookOwnerReportV1 }',
         },
         notes: [
-          'TODO(contract): Confirm download URL behavior and whether report files require signed URLs.',
-          'TODO(contract): Confirm exact field names for section parity with the web/workspace report model.',
-          'TODO(contract): Confirm whether these fields arrive as a direct mobile payload or need mapping from decision_framework, predictions, recommendations, and prior review artifacts.',
+          'The owner_report field contains the SecondLookOwnerReportV1 canonical artifact.',
+          'The raw unified report field is ignored by the mobile client.',
+          'TODO(contract): Confirm bearer auth grants access to the correct snapshot row via RLS.',
         ],
       } satisfies EndpointContract<NoRequest, { body: string }>,
     },
     alerts: {
       list: {
         method: 'GET',
-        path: '/api/client/alerts',
+        // Alerts are derived from the same /api/reports/history endpoint.
+        // The workspace returns { snapshots: [...], updates: [...] } and mobile extracts the updates array.
+        // client_updates with status='published' are surfaced as alerts in the mobile feed.
+        path: '/api/reports/history',
         auth: 'bearer',
         orgScope: 'required',
         verification: 'assumed',
         requestShape: {
           body: 'none',
-          query: ['limit?: number'],
+          query: ['clientVisibleOnly: true'],
         },
         responseShape: {
-          body: 'ClientAlert[]',
+          body: 'ReportHistoryBundle { updates: RawClientUpdate[] } — mobile reads updates only',
         },
         notes: [
-          'TODO(contract): Confirm whether alert acknowledgement/read state is handled by this API or elsewhere.',
+          'No standalone /api/client/alerts route exists in the workspace.',
+          'Mobile extracts client_updates from the reports history bundle and normalizes to ClientAlert.',
+          'Only status=published updates are surfaced. update_type drives level (milestone→warning, others→info).',
         ],
       } satisfies EndpointContract<NoRequest, { body: string }>,
     },
     uploads: {
       list: {
         method: 'GET',
-        path: '/api/client/uploads',
+        // Workspace canonical route: GET /api/client-uploads?org_id=
+        path: '/api/client-uploads',
         auth: 'bearer',
         orgScope: 'required',
         verification: 'assumed',
         requestShape: {
           body: 'none',
-          query: ['limit?: number'],
+          query: ['org_id: string (required — workspace reads from query, not header)'],
         },
         responseShape: {
-          body: 'UploadSummary[]',
+          body: 'RawClientUpload[] from uploads table',
         },
         notes: [
-          'TODO(contract): Confirm whether uploads are returned newest-first and whether pagination will be added.',
+          'Workspace stores meta: { filename, size, contentType } as JSONB.',
+          'Mobile normalizes RawClientUpload → UploadSummary via adapter.',
+          'TODO(contract): Confirm org_id is read from ?org_id= query param.',
         ],
       } satisfies EndpointContract<NoRequest, { body: string }>,
       create: {
         method: 'POST',
-        path: '/api/client/uploads',
+        // Workspace canonical route: POST /api/client-uploads
+        path: '/api/client-uploads',
         auth: 'bearer',
         orgScope: 'required',
         verification: 'assumed',
         requestShape: {
-          body: 'multipart/form-data with fields: file, description?',
+          body: 'multipart/form-data with fields: file, org_id, type?',
         },
         responseShape: {
-          body: 'UploadSummary',
+          body: 'RawClientUpload (row inserted into uploads table)',
         },
         notes: [
-          'TODO(contract): Confirm multipart field names, file size limits, MIME allowlist, and whether uploads require presigned URLs instead.',
+          'Workspace hardcodes kind="estimates" for client uploads.',
+          'Include org_id as form field so workspace route can call requireOrgAccess.',
+          'TODO(contract): Confirm correct multipart field names and whether type field is required.',
         ],
       } satisfies EndpointContract<{ body: string }, { body: string }>,
     },
     requests: {
       list: {
         method: 'GET',
-        path: '/api/client/requests',
+        // Workspace canonical route: GET /api/messages?org_id=&channel=client
+        // The messages table stores all client-channel communication visible to both sides.
+        path: '/api/messages',
         auth: 'bearer',
         orgScope: 'required',
         verification: 'assumed',
         requestShape: {
           body: 'none',
+          query: ['org_id: string (required)', 'channel: "client"'],
         },
         responseShape: {
-          body: 'SupportRequest[]',
+          body: 'RawMessage[] from messages table',
         },
         notes: [
-          'TODO(contract): Confirm whether this returns top-level requests only or threaded messages as well.',
+          'Replaces /api/client/requests — no such route exists in the workspace.',
+          'org_id must be passed as query param; workspace reads from searchParams not headers.',
+          'Mobile normalizes RawMessage → SupportRequest via adapter.',
+          'TODO(contract): Confirm messages table RLS allows client portal users to read org messages.',
         ],
       } satisfies EndpointContract<NoRequest, { body: string }>,
       create: {
         method: 'POST',
-        path: '/api/client/requests',
+        // Workspace canonical route: POST /api/messages
+        path: '/api/messages',
         auth: 'bearer',
         orgScope: 'required',
         verification: 'assumed',
         requestShape: {
-          body: 'CreateSupportRequestInput { subject: string; message: string }',
+          body: '{ org_id: string; channel: "client"; body: string; context: { subject: string } }',
         },
         responseShape: {
-          body: 'SupportRequest',
+          body: 'RawMessage (row inserted into messages table)',
         },
         notes: [
-          'TODO(contract): Confirm whether the response includes an initial thread entry or only the created request shell.',
+          'RLS requires sender_user_id = auth.uid() on INSERT.',
+          'context JSONB carries subject and other metadata not in the messages table schema.',
+          'TODO(contract): Confirm INSERT returns the full row including id and created_at.',
         ],
       } satisfies EndpointContract<{ body: string }, { body: string }>,
     },
@@ -280,7 +306,8 @@ export type SignInContractInput = SignInInput;
 export type SignInContractResponse = SessionResponse;
 export type CurrentOrgProfileContractResponse = CurrentOrgProfile;
 export type ReportListContractResponse = ReportSummary[];
-export type ReportDetailContractResponse = ReportDetail;
+export type ReportDetailContractResponse = ReportDetailResponse;
+export type OwnerReportContractShape = SecondLookOwnerReportV1;
 export type AlertsListContractResponse = ClientAlert[];
 export type UploadListContractResponse = UploadSummary[];
 export type UploadCreateContractInput = CreateUploadInput;

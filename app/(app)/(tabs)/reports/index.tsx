@@ -22,7 +22,7 @@ export default function ReportsScreen() {
       <ScreenHeader
         eyebrow={activeOrg?.name ?? 'Workspace'}
         title="2nd Look"
-        description="Each run stays focused on the Primary Constraint, Evidence Signals, and what should happen next."
+        description="Each run names where pressure is building, what is causing the drag, and what to do first — in calm, written form."
       />
 
       <SectionCard title="2nd Look archive">

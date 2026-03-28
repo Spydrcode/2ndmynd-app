@@ -14,17 +14,17 @@ export const appIcons = {
     support: 'chatbox-ellipses-outline',
     billing: 'card-outline',
   },
+  // Canonical 2nd Look section icons — aligned to SecondLookOwnerReportV1 section order:
+  // hero → executive_summary → pressure_next → causes_of_drag → first_fix → verification → cta
   reports: {
     secondLook: 'eye-outline',
-    businessContextSnapshot: 'layers-outline',
-    primaryConstraint: 'funnel-outline',
-    evidenceSignals: 'git-network-outline',
-    whyItMattersNow: 'flash-outline',
-    decisionPriority: 'flag-outline',
-    recommendedNextActions: 'checkmark-done-outline',
-    predictiveWatchlist: 'pulse-outline',
-    priorDecisionReview: 'return-up-back-outline',
-    signalsToMonitorNextRun: 'scan-outline',
+    hero: 'eye-outline',
+    executiveSummary: 'document-text-outline',
+    pressureNext: 'pulse-outline',
+    causesOfDrag: 'funnel-outline',
+    firstFix: 'checkmark-circle-outline',
+    verification: 'shield-checkmark-outline',
+    cta: 'arrow-forward-circle-outline',
   },
   status: {
     ready: 'checkmark-circle-outline',

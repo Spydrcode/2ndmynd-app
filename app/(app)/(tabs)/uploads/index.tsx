@@ -16,7 +16,7 @@ import { showError } from '@/src/utils/errors';
 export default function UploadsScreen() {
   const router = useRouter();
   const { activeOrg } = useSession();
-  const resource = useAsyncResource(() => uploadsService.listUploads(), activeOrg?.id);
+  const resource = useAsyncResource(() => uploadsService.listUploads(activeOrg?.id), activeOrg?.id);
 
   return (
     <ScreenContainer refreshing={resource.refreshing} onRefresh={resource.refresh}>

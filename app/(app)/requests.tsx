@@ -13,24 +13,19 @@ import { useBanner } from '@/src/hooks/use-banner';
 import { useSession } from '@/src/hooks/use-session';
 import { requestsService } from '@/src/services/requests-service';
 import { tokens } from '@/src/theme/tokens';
-import { formatDate } from '@/src/utils/format';
 import { showError } from '@/src/utils/errors';
+import { formatDate } from '@/src/utils/format';
 
-function requestTone(status: string) {
-  switch (status) {
-    case 'resolved':
-      return 'success';
-    case 'in_progress':
-      return 'info';
-    default:
-      return 'warning';
-  }
+function requestTone(_status: string) {
+  // Messages from the workspace messages table always have status 'open'.
+  // 'info' tone is used for all open items — no urgency implied.
+  return 'info' as const;
 }
 
 export default function RequestsScreen() {
   const { activeOrg } = useSession();
   const { showBanner } = useBanner();
-  const resource = useAsyncResource(() => requestsService.listRequests(), activeOrg?.id);
+  const resource = useAsyncResource(() => requestsService.listRequests(activeOrg?.id), activeOrg?.id);
 
   return (
     <ScreenContainer refreshing={resource.refreshing} onRefresh={resource.refresh}>
@@ -43,7 +38,7 @@ export default function RequestsScreen() {
       <SectionCard title="New request" description="Keep requests specific so they can be routed quickly.">
         <RequestForm
           onSubmit={async (input) => {
-            await requestsService.createRequest(input);
+            await requestsService.createRequest(input, activeOrg?.id);
             showBanner('Request sent.', 'success');
             await resource.refresh();
           }}

@@ -1,5 +1,5 @@
-import type { CreateSupportRequestInput } from '@/src/types/request';
 import type { SignInInput } from '@/src/types/auth';
+import type { CreateSupportRequestInput } from '@/src/types/request';
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -33,10 +33,8 @@ export function validateSupportRequest(input: CreateSupportRequestInput) {
   return errors;
 }
 
-export function validateUploadDescription(value: string) {
-  if (!value.trim()) {
-    return 'Add a short note so the file can be routed quickly.';
-  }
-
+export function validateUploadDescription(_value: string) {
+  // Description is optional — the workspace /api/client-uploads route does not currently
+  // store this field. Validation is kept as a hook for when backend support is added.
   return undefined;
 }

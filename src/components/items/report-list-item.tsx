@@ -2,19 +2,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { StatusBadge } from '@/src/components/feedback/status-badge';
 import { tokens } from '@/src/theme/tokens';
-import { formatDate } from '@/src/utils/format';
 import type { ReportSummary } from '@/src/types/report';
+import { formatDate } from '@/src/utils/format';
 
 type ReportListItemProps = {
   report: ReportSummary;
   onPress: () => void;
 };
 
-function reportTone(status: ReportSummary['status']) {
+function statusTone(status: ReportSummary['status']) {
   switch (status) {
     case 'ready':
       return 'success';
-    case 'reviewed':
+    case 'delivered':
       return 'info';
     default:
       return 'warning';
@@ -27,21 +27,16 @@ export function ReportListItem({ report, onPress }: ReportListItemProps) {
       <View style={styles.content}>
         <Text style={styles.title}>{report.title}</Text>
         <Text style={styles.meta}>
-          {report.reportLabel} | {report.periodLabel} | {formatDate(report.publishedAt)}
+          {'2nd Look'}
+          {report.business_name ? ` | ${report.business_name}` : null}
+          {' | '}
+          {formatDate(report.created_at)}
         </Text>
-        {report.primaryConstraintLabel ? (
-          <Text style={styles.detailLine}>Primary Constraint: {report.primaryConstraintLabel}</Text>
-        ) : null}
-        {report.decisionPriorityLabel ? (
-          <Text style={styles.detailLine}>Decision Priority: {report.decisionPriorityLabel}</Text>
-        ) : null}
-        {report.whyItMattersNowPreview ? (
-          <Text style={styles.summary}>{report.whyItMattersNowPreview}</Text>
-        ) : report.summary ? (
+        {report.summary ? (
           <Text style={styles.summary}>{report.summary}</Text>
         ) : null}
       </View>
-      <StatusBadge label={report.status.replace('_', ' ')} tone={reportTone(report.status)} />
+      <StatusBadge label={report.status} tone={statusTone(report.status)} />
     </Pressable>
   );
 }
@@ -64,12 +59,6 @@ const styles = StyleSheet.create({
   meta: {
     color: tokens.colors.muted,
     fontSize: tokens.typography.detail,
-  },
-  detailLine: {
-    color: tokens.colors.ink,
-    fontSize: tokens.typography.detail,
-    fontWeight: tokens.typography.weight.semibold,
-    lineHeight: tokens.typography.lineHeight.tight,
   },
   summary: {
     color: tokens.colors.inkSoft,

@@ -12,7 +12,7 @@ import { showError } from '@/src/utils/errors';
 
 export default function AlertsScreen() {
   const { activeOrg } = useSession();
-  const resource = useAsyncResource(() => alertsService.listAlerts(), activeOrg?.id);
+  const resource = useAsyncResource(() => alertsService.listAlerts(activeOrg?.id), activeOrg?.id);
 
   return (
     <ScreenContainer refreshing={resource.refreshing} onRefresh={resource.refresh}>

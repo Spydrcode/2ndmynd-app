@@ -1,12 +1,12 @@
+import * as DocumentPicker from 'expo-document-picker';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import * as DocumentPicker from 'expo-document-picker';
 
 import { ActionButton } from '@/src/components/forms/action-button';
 import { TextField } from '@/src/components/forms/text-field';
+import { tokens } from '@/src/theme/tokens';
 import type { CreateUploadInput } from '@/src/types/upload';
 import { validateUploadDescription } from '@/src/utils/validation';
-import { tokens } from '@/src/theme/tokens';
 
 type FilePickerUploadCardProps = {
   onSubmit: (input: CreateUploadInput) => Promise<void>;
@@ -79,7 +79,7 @@ export function FilePickerUploadCard({ onSubmit }: FilePickerUploadCardProps) {
         </View>
       ) : null}
       <TextField
-        label="Routing note"
+        label="Routing note (optional)"
         value={description}
         onChangeText={setDescription}
         error={descriptionError}
